@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Critical Mass — ScopePilot Edition</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(8, 19, 35, 0.78);
+      --panel-strong: rgba(9, 24, 44, 0.94);
+      --line: rgba(120, 180, 255, 0.18);
+      --text: #e9f2ff;
+      --muted: #9db0d1;
+      --accent: #68d7ff;
+      --danger: #ff7f96;
+      --ok: #7effc4;
+      --shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(47, 105, 211, 0.22), transparent 30%),
+        radial-gradient(circle at top right, rgba(27, 194, 255, 0.16), transparent 25%),
+        linear-gradient(180deg, #07111f 0%, #040a14 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(1200px, 100%);
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .sidebar {
+      padding: 20px;
+    }
+
+    .title {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .section {
+      margin-bottom: 18px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 18px;
+    }
+
+    .section h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #b8caf0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field { margin-bottom: 12px; }
+
+    input, select, button {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: rgba(104, 215, 255, 0.55);
+      box-shadow: 0 0 0 4px rgba(104, 215, 255, 0.10);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(104, 215, 255, 0.45);
+      background: rgba(104, 215, 255, 0.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(41,164,255,0.30), rgba(106,120,255,0.22));
+      border-color: rgba(104, 215, 255, 0.35);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .players-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .player-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      box-shadow: 0 0 18px currentColor;
+      flex: 0 0 auto;
+    }
+
+    .player-meta {
+      min-width: 0;
+    }
+
+    .player-name {
+      font-weight: 700;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-stats {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .board-wrap {
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .hud-box {
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+    }
+
+    .hud-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .hud-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .status-bar {
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: rgba(104, 215, 255, 0.08);
+      border: 1px solid rgba(104, 215, 255, 0.16);
+      color: #dff8ff;
+      font-size: 14px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      line-height: 1.45;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 760px;
+      aspect-ratio: 6 / 8;
+      display: block;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(8,22,42,0.98), rgba(4,12,24,0.98));
+      border-radius: 28px;
+      border: 1px solid rgba(120, 180, 255, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03), 0 30px 70px rgba(0,0,0,0.40);
+    }
+
+    .legend {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .winner {
+      color: var(--ok);
+      font-weight: 800;
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .hud {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 12px; }
+      .sidebar, .board-wrap { padding: 14px; }
+      .hud { grid-template-columns: 1fr 1fr; }
+      .hud-value { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="card sidebar">
+      <h1 class="title">Critical Mass</h1>
+      <p class="subtitle">เกมวางมวลพลังที่ลุกลามเป็นลูกโซ่ในพริบตา วางแผนให้แม่น กดดันพื้นที่คู่แข่ง และจุดชนวน chain reaction เพื่อยึดกระดานให้ได้</p>
+
+      <div class="section">
+        <h3>ตั้งค่าเกม</h3>
+        <div class="field">
+          <label for="playerCount">จำนวนผู้เล่น</label>
+          <select id="playerCount">
+            <option value="2">2 Players</option>
+            <option value="3">3 Players</option>
+            <option value="4">4 Players</option>
+          </select>
+        </div>
+        <div id="playerFields"></div>
+        <div class="btn-row">
+          <button id="newGameBtn" class="btn-primary">เริ่มเกมใหม่</button>
+          <button id="resetBtn">รีเซ็ตกระดาน</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>ผู้เล่น</h3>
+        <div id="playersList" class="players-list"></div>
+      </div>
+
+      <div class="section legend">
+        <h3>วิธีเล่น</h3>
+        คลิกช่องว่าง หรือช่องที่เป็นของตัวเองเพื่อวาง orb<br>
+        ช่องมุมจุ 2, ขอบจุ 3, กลางจุ 4<br>
+        เมื่อจำนวน orb เท่ากับความจุของช่อง ช่องนั้นจะระเบิดและกระจายไปช่องรอบข้าง<br>
+        หลังทุกคนเดินครบอย่างน้อย 1 รอบ จึงเริ่มตัดผู้เล่นที่ไม่มี orb ออกจากเกม
+      </div>
+    </aside>
+
+    <main class="card board-wrap">
+      <div class="hud">
+        <div class="hud-box">
+          <div class="hud-label">Turn</div>
+          <div id="turnValue" class="hud-value">-</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Current Player</div>
+          <div id="currentPlayerValue" class="hud-value">-</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Orbs on Board</div>
+          <div id="orbValue" class="hud-value">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Active Players</div>
+          <div id="activePlayersValue" class="hud-value">0</div>
+        </div>
+      </div>
+
+      <div id="statusBar" class="status-bar">พร้อมเริ่มเกม</div>
+      <canvas id="gameCanvas" width="720" height="960"></canvas>
+    </main>
+  </div>
+
+  <script>
+    class ChainReactionEngine {
+      constructor(rows = 8, cols = 6) {
+        this.rows = rows;
+        this.cols = cols;
+        this.players = [];
+        this.reset();
+      }
+
+      setPlayers(players) {
+        this.players = players.map((p, index) => ({
+          id: index,
+          name: p.name || `Player ${index + 1}`,
+          color: p.color || DEFAULT_COLORS[index % DEFAULT_COLORS.length],
+          active: true,
+          enteredGame: false,
+        }));
+        this.resetBoard();
+        this.currentPlayer = 0;
+        this.turn = 1;
+        this.roundsCompleted = 0;
+        this.winner = null;
+      }
+
+      reset() {
+        this.grid = [];
+        this.turn = 1;
+        this.currentPlayer = 0;
+        this.roundsCompleted = 0;
+        this.animating = false;
+        this.winner = null;
+        this.resetBoard();
+      }
+
+      resetBoard() {
+        this.grid = Array.from({ length: this.rows }, (_, r) =>
+          Array.from({ length: this.cols }, (_, c) => ({
+            row: r,
+            col: c,
+            owner: null,
+            count: 0,
+            cap: this.getCapacity(r, c),
+          }))
+        );
+        if (this.players.length) {
+          this.players = this.players.map(p => ({ ...p, active: true, enteredGame: false }));
+        }
+        this.currentPlayer = 0;
+        this.turn = 1;
+        this.roundsCompleted = 0;
+        this.winner = null;
+      }
+
+      getCapacity(r, c) {
+        const top = r === 0;
+        const bottom = r === this.rows - 1;
+        const left = c === 0;
+        const right = c === this.cols - 1;
+        const edgeCount = [top, bottom, left, right].filter(Boolean).length;
+        if (edgeCount >= 2) return 2;
+        if (edgeCount === 1) return 3;
+        return 4;
+      }
+
+      capacityAt(r, c) {
+        return this.grid[r][c].cap;
+      }
+
+      isCriticalCell(r, c) {
+        const cell = this.grid[r][c];
+        return cell.count > 0 && cell.count === cell.cap - 1;
+      }
+
+      getCurrentPlayer() {
+        return this.players[this.currentPlayer] || null;
+      }
+
+      inBounds(r, c) {
+        return r >= 0 && r < this.rows && c >= 0 && c < this.cols;
+      }
+
+      neighbors(r, c) {
+        return [
+          [r - 1, c],
+          [r + 1, c],
+          [r, c - 1],
+          [r, c + 1],
+        ].filter(([nr, nc]) => this.inBounds(nr, nc));
+      }
+
+      canPlay(r, c) {
+        if (this.winner || this.animating) return false;
+        const player = this.getCurrentPlayer();
+        if (!player || !player.active) return false;
+        const cell = this.grid[r][c];
+        return cell.owner === null || cell.owner === player.id;
+      }
+
+      willExplodeOnNext(r, c) {
+        const cell = this.grid[r][c];
+        return cell.count + 1 >= cell.cap;
+      }
+
+      totalOrbs() {
+        return this.grid.flat().reduce((sum, cell) => sum + cell.count, 0);
+      }
+
+      activePlayersCount() {
+        return this.players.filter(p => p.active).length;
+      }
+
+      ownedCells(playerId) {
+        let count = 0;
+        for (const row of this.grid) {
+          for (const cell of row) {
+            if (cell.owner === playerId && cell.count > 0) count += 1;
+          }
+        }
+        return count;
+      }
+
+      orbsByPlayer(playerId) {
+        let count = 0;
+        for (const row of this.grid) {
+          for (const cell of row) {
+            if (cell.owner === playerId) count += cell.count;
+          }
+        }
+        return count;
+      }
+
+      snapshot() {
+        return {
+          grid: this.grid.map(row => row.map(cell => ({ ...cell }))),
+          players: this.players.map(p => ({ ...p })),
+          currentPlayer: this.currentPlayer,
+          turn: this.turn,
+          roundsCompleted: this.roundsCompleted,
+          winner: this.winner,
+          totalOrbs: this.totalOrbs(),
+          activePlayersCount: this.activePlayersCount(),
+        };
+      }
+
+      play(r, c) {
+        if (!this.canPlay(r, c)) {
+          return { ok: false, reason: "invalid_move" };
+        }
+
+        const player = this.getCurrentPlayer();
+        player.enteredGame = true;
+        const events = [];
+        this.animating = true;
+
+        this.addOrb(r, c, player.id, events, false);
+        this.resolveEliminations();
+        this.resolveWinner();
+
+        if (!this.winner) {
+          this.advanceTurn();
+        }
+
+        this.animating = false;
+        return { ok: true, events, snapshot: this.snapshot() };
+      }
+
+      addOrb(r, c, ownerId, events, fromExplosion) {
+        const cell = this.grid[r][c];
+        cell.owner = ownerId;
+        cell.count += 1;
+
+        events.push({
+          type: fromExplosion ? "transfer" : "place",
+          row: r,
+          col: c,
+          ownerId,
+          count: cell.count
+        });
+
+        if (cell.count >= cell.cap) {
+          this.explode(r, c, ownerId, events);
+        }
+      }
+
+      explode(r, c, ownerId, events) {
+        const cell = this.grid[r][c];
+        events.push({ type: "explode", row: r, col: c, ownerId });
+        cell.count = 0;
+        cell.owner = null;
+
+        for (const [nr, nc] of this.neighbors(r, c)) {
+          events.push({ type: "pulse", from: [r, c], to: [nr, nc], ownerId });
+          this.addOrb(nr, nc, ownerId, events, true);
+        }
+      }
+
+      resolveEliminations() {
+        if (this.turn <= this.players.length) return;
+        for (const player of this.players) {
+          const orbCount = this.orbsByPlayer(player.id);
+          player.active = orbCount > 0;
+        }
+      }
+
+      resolveWinner() {
+        const survivors = this.players.filter(p => p.active);
+        if (this.turn <= this.players.length) return;
+        if (survivors.length === 1) {
+          this.winner = survivors[0].id;
+        }
+      }
+
+      advanceTurn() {
+        if (!this.players.length) return;
+
+        let next = this.currentPlayer;
+        let hops = 0;
+
+        do {
+          next = (next + 1) % this.players.length;
+          hops += 1;
+          if (next === 0) this.roundsCompleted += 1;
+          if (hops > this.players.length + 1) break;
+        } while (!this.players[next].active);
+
+        this.currentPlayer = next;
+        this.turn += 1;
+      }
+    }
+
+    class Renderer {
+      constructor(canvas, engine) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.engine = engine;
+        this.padding = 26;
+        this.animationFrame = null;
+        this.activeEffects = [];
+        this.hoverCell = null;
+        this.resize();
+        window.addEventListener("resize", () => this.resize());
+      }
+
+      resize() {
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = Math.round(rect.width * dpr);
+        this.canvas.height = Math.round((rect.width * (960 / 720)) * dpr);
+        this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+        this.ctx.scale(dpr, dpr);
+        this.logicalWidth = rect.width;
+        this.logicalHeight = rect.width * (960 / 720);
+        this.cellW = (this.logicalWidth - this.padding * 2) / this.engine.cols;
+        this.cellH = (this.logicalHeight - this.padding * 2) / this.engine.rows;
+        this.draw();
+      }
+
+      setHoverCell(cell) {
+        const same =
+          this.hoverCell &&
+          cell &&
+          this.hoverCell.row === cell.row &&
+          this.hoverCell.col === cell.col;
+
+        if (same) return;
+
+        this.hoverCell = cell;
+        if (!this.animationFrame) this.draw();
+      }
+
+      cellCenter(row, col) {
+        return {
+          x: this.padding + col * this.cellW + this.cellW / 2,
+          y: this.padding + row * this.cellH + this.cellH / 2,
+        };
+      }
+
+      cellRect(row, col) {
+        return {
+          x: this.padding + col * this.cellW,
+          y: this.padding + row * this.cellH,
+          w: this.cellW,
+          h: this.cellH,
+        };
+      }
+
+      hitTest(x, y) {
+        const col = Math.floor((x - this.padding) / this.cellW);
+        const row = Math.floor((y - this.padding) / this.cellH);
+        if (row < 0 || row >= this.engine.rows || col < 0 || col >= this.engine.cols) return null;
+        return { row, col };
+      }
+
+      queueEvents(events) {
+        const now = performance.now();
+        let offset = 0;
+
+        for (const event of events) {
+          if (event.type === "explode") {
+            this.activeEffects.push({ kind: "explode", start: now + offset, duration: 260, ...event });
+            offset += 80;
+          } else if (event.type === "pulse") {
+            this.activeEffects.push({ kind: "pulse", start: now + offset, duration: 220, ...event });
+            offset += 20;
+          } else if (event.type === "place" || event.type === "transfer") {
+            this.activeEffects.push({ kind: "place", start: now + offset, duration: 180, ...event });
+          }
+        }
+
+        if (!this.animationFrame) this.tick();
+      }
+
+      tick() {
+        this.draw();
+        const now = performance.now();
+        this.activeEffects = this.activeEffects.filter(effect => now < effect.start + effect.duration);
+        if (this.activeEffects.length) {
+          this.animationFrame = requestAnimationFrame(() => this.tick());
+        } else {
+          this.animationFrame = null;
+          this.draw();
+        }
+      }
+
+      drawGrid() {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.lineWidth = 1;
+
+        for (let r = 0; r <= this.engine.rows; r++) {
+          const y = this.padding + r * this.cellH;
+          const g = ctx.createLinearGradient(0, y, this.logicalWidth, y);
+          g.addColorStop(0, "rgba(88,149,255,0.04)");
+          g.addColorStop(0.5, "rgba(115,196,255,0.28)");
+          g.addColorStop(1, "rgba(88,149,255,0.04)");
+          ctx.strokeStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(this.padding, y);
+          ctx.lineTo(this.logicalWidth - this.padding, y);
+          ctx.stroke();
+        }
+
+        for (let c = 0; c <= this.engine.cols; c++) {
+          const x = this.padding + c * this.cellW;
+          const g = ctx.createLinearGradient(x, 0, x, this.logicalHeight);
+          g.addColorStop(0, "rgba(88,149,255,0.04)");
+          g.addColorStop(0.5, "rgba(115,196,255,0.28)");
+          g.addColorStop(1, "rgba(88,149,255,0.04)");
+          ctx.strokeStyle = g;
+          ctx.beginPath();
+          ctx.moveTo(x, this.padding);
+          ctx.lineTo(x, this.logicalHeight - this.padding);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      drawBackgroundGlow() {
+        const ctx = this.ctx;
+        const player = this.engine.getCurrentPlayer();
+        if (!player) return;
+
+        const g = ctx.createRadialGradient(
+          this.logicalWidth / 2,
+          0,
+          10,
+          this.logicalWidth / 2,
+          0,
+          this.logicalWidth * 0.9
+        );
+        g.addColorStop(0, player.color + "33");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, this.logicalWidth, this.logicalHeight);
+      }
+
+      drawCellBase(cell) {
+        const ctx = this.ctx;
+        const { x, y, w, h } = this.cellRect(cell.row, cell.col);
+
+        ctx.save();
+
+        const base = ctx.createLinearGradient(x, y, x, y + h);
+        base.addColorStop(0, "rgba(255,255,255,0.018)");
+        base.addColorStop(1, "rgba(255,255,255,0.006)");
+        ctx.fillStyle = base;
+        ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+
+        if (cell.owner !== null && cell.count > 0) {
+          const player = this.engine.players[cell.owner];
+          ctx.globalAlpha = 0.07;
+          ctx.fillStyle = player.color;
+          ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
+        }
+
+        ctx.restore();
+      }
+
+      drawCapacityOverlay(cell) {
+        const ctx = this.ctx;
+        const { x, y } = this.cellCenter(cell.row, cell.col);
+        const value = `${cell.count}/${cell.cap}`;
+        const fontSize = Math.floor(Math.min(this.cellW, this.cellH) * 0.24);
+
+        ctx.save();
+        ctx.globalAlpha = cell.count > 0 ? 0.18 : 0.14;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(value, x, y);
+        ctx.restore();
+      }
+
+      drawCriticalGlow(cell, now) {
+        if (cell.count !== cell.cap - 1 || cell.count <= 0) return;
+
+        const ctx = this.ctx;
+        const { x, y, w, h } = this.cellRect(cell.row, cell.col);
+        const pulse = 0.55 + Math.sin(now / 180) * 0.18;
+        const isEnemy = cell.owner !== this.engine.currentPlayer;
+        const color = isEnemy ? "rgba(255,90,90,0.72)" : "rgba(255,200,110,0.58)";
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5 + pulse;
+        ctx.shadowBlur = 16 + pulse * 12;
+        ctx.shadowColor = color;
+        ctx.strokeRect(x + 6, y + 6, w - 12, h - 12);
+
+        ctx.globalAlpha = 0.10 + pulse * 0.05;
+        ctx.fillStyle = color;
+        ctx.fillRect(x + 7, y + 7, w - 14, h - 14);
+        ctx.restore();
+      }
+
+      drawHoverPreview(now) {
+        if (!this.hoverCell) return;
+        if (this.engine.animating || this.engine.winner !== null) return;
+
+        const { row, col } = this.hoverCell;
+        if (!this.engine.inBounds(row, col)) return;
+
+        const canPlay = this.engine.canPlay(row, col);
+        const cell = this.engine.grid[row][col];
+        const current = this.engine.getCurrentPlayer();
+        const { x, y, w, h } = this.cellRect(row, col);
+        const pulse = 0.5 + (Math.sin(now / 140) + 1) * 0.5;
+
+        this.ctx.save();
+
+        if (canPlay && current) {
+          this.ctx.strokeStyle = current.color;
+          this.ctx.lineWidth = 2;
+          this.ctx.globalAlpha = 0.55 + pulse * 0.15;
+          this.ctx.shadowBlur = 12;
+          this.ctx.shadowColor = current.color;
+          this.ctx.strokeRect(x + 5, y + 5, w - 10, h - 10);
+
+          const previewText = `${Math.min(cell.count + 1, cell.cap)}/${cell.cap}`;
+          this.ctx.globalAlpha = 0.72;
+          this.ctx.fillStyle = current.color;
+          this.ctx.font = `700 ${Math.floor(Math.min(this.cellW, this.cellH) * 0.16)}px Inter, sans-serif`;
+          this.ctx.textAlign = "right";
+          this.ctx.textBaseline = "top";
+          this.ctx.fillText(previewText, x + w - 10, y + 10);
+        } else {
+          this.ctx.strokeStyle = "rgba(255,127,150,0.75)";
+          this.ctx.lineWidth = 2;
+          this.ctx.globalAlpha = 0.65;
+          this.ctx.strokeRect(x + 7, y + 7, w - 14, h - 14);
+        }
+
+        this.ctx.restore();
+      }
+
+      drawGhostPath(now) {
+        if (!this.hoverCell) return;
+        if (this.engine.animating || this.engine.winner !== null) return;
+
+        const { row, col } = this.hoverCell;
+        if (!this.engine.canPlay(row, col)) return;
+        if (!this.engine.willExplodeOnNext(row, col)) return;
+
+        const current = this.engine.getCurrentPlayer();
+        if (!current) return;
+
+        const ctx = this.ctx;
+        const pulse = 0.5 + (Math.sin(now / 180) + 1) * 0.5;
+        const from = this.cellCenter(row, col);
+        const neighbors = this.engine.neighbors(row, col);
+
+        ctx.save();
+        ctx.strokeStyle = current.color;
+        ctx.fillStyle = current.color;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.28 + pulse * 0.18;
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = current.color;
+
+        for (const [nr, nc] of neighbors) {
+          const to = this.cellCenter(nr, nc);
+
+          ctx.beginPath();
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+          ctx.stroke();
+
+          const dx = to.x - from.x;
+          const dy = to.y - from.y;
+          const angle = Math.atan2(dy, dx);
+          const arrowX = to.x - Math.cos(angle) * 14;
+          const arrowY = to.y - Math.sin(angle) * 14;
+
+          ctx.beginPath();
+          ctx.moveTo(arrowX, arrowY);
+          ctx.lineTo(
+            arrowX - Math.cos(angle - Math.PI / 6) * 10,
+            arrowY - Math.sin(angle - Math.PI / 6) * 10
+          );
+          ctx.lineTo(
+            arrowX - Math.cos(angle + Math.PI / 6) * 10,
+            arrowY - Math.sin(angle + Math.PI / 6) * 10
+          );
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      drawOrb(x, y, radius, color, alpha = 1, glow = 1) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.shadowBlur = 20 * glow;
+        ctx.shadowColor = color;
+        const g = ctx.createRadialGradient(
+          x - radius * 0.35,
+          y - radius * 0.35,
+          radius * 0.25,
+          x,
+          y,
+          radius
+        );
+        g.addColorStop(0, "rgba(255,255,255,0.95)");
+        g.addColorStop(0.2, color);
+        g.addColorStop(1, "rgba(0,0,0,0.15)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      drawCellOrbs(cell) {
+        if (cell.count <= 0 || cell.owner === null) return;
+
+        const player = this.engine.players[cell.owner];
+        const center = this.cellCenter(cell.row, cell.col);
+        const color = player.color;
+        const radius = Math.min(this.cellW, this.cellH) * 0.12;
+
+        if (cell.count === 1) {
+          this.drawOrb(center.x, center.y, radius, color);
+        } else if (cell.count === 2) {
+          this.drawOrb(center.x - radius * 1.1, center.y, radius, color);
+          this.drawOrb(center.x + radius * 1.1, center.y, radius, color);
+        } else if (cell.count === 3) {
+          this.drawOrb(center.x, center.y - radius * 1.2, radius, color);
+          this.drawOrb(center.x - radius * 1.15, center.y + radius * 0.85, radius, color);
+          this.drawOrb(center.x + radius * 1.15, center.y + radius * 0.85, radius, color);
+        } else {
+          this.drawOrb(center.x - radius, center.y - radius, radius * 0.92, color);
+          this.drawOrb(center.x + radius, center.y - radius, radius * 0.92, color);
+          this.drawOrb(center.x - radius, center.y + radius, radius * 0.92, color);
+          this.drawOrb(center.x + radius, center.y + radius, radius * 0.92, color);
+        }
+      }
+
+      drawCell(cell, now) {
+        this.drawCellBase(cell);
+        this.drawCapacityOverlay(cell);
+        this.drawCriticalGlow(cell, now);
+        this.drawCellOrbs(cell);
+      }
+
+      drawEffects(now) {
+        const ctx = this.ctx;
+
+        for (const effect of this.activeEffects) {
+          const t = Math.max(0, Math.min(1, (now - effect.start) / effect.duration));
+          if (t < 0 || t > 1) continue;
+
+          if (effect.kind === "explode") {
+            const player = this.engine.players[effect.ownerId];
+            const { x, y } = this.cellCenter(effect.row, effect.col);
+            const radius = Math.min(this.cellW, this.cellH) * (0.14 + t * 0.36);
+
+            ctx.save();
+            ctx.globalAlpha = 1 - t;
+            ctx.strokeStyle = player.color;
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 24;
+            ctx.shadowColor = player.color;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (effect.kind === "pulse") {
+            const player = this.engine.players[effect.ownerId];
+            const from = this.cellCenter(effect.from[0], effect.from[1]);
+            const to = this.cellCenter(effect.to[0], effect.to[1]);
+            const x = from.x + (to.x - from.x) * t;
+            const y = from.y + (to.y - from.y) * t;
+            this.drawOrb(x, y, Math.min(this.cellW, this.cellH) * 0.09, player.color, 1 - t * 0.15, 1.4);
+          }
+
+          if (effect.kind === "place") {
+            const player = this.engine.players[effect.ownerId];
+            const { x, y } = this.cellCenter(effect.row, effect.col);
+            const scale = 0.65 + 0.35 * t;
+            this.drawOrb(
+              x,
+              y,
+              Math.min(this.cellW, this.cellH) * 0.12 * scale,
+              player.color,
+              Math.min(1, 0.5 + t),
+              1.2
+            );
+          }
+        }
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        const now = performance.now();
+
+        ctx.clearRect(0, 0, this.logicalWidth, this.logicalHeight);
+        this.drawBackgroundGlow();
+        this.drawGrid();
+
+        for (const row of this.engine.grid) {
+          for (const cell of row) {
+            this.drawCell(cell, now);
+          }
+        }
+
+        this.drawGhostPath(now);
+        this.drawHoverPreview(now);
+        this.drawEffects(now);
+      }
+    }
+
+    const DEFAULT_COLORS = ["#53d6ff", "#ff5d8f", "#ffd166", "#7dff9b"];
+
+    const playerCountEl = document.getElementById("playerCount");
+    const playerFieldsEl = document.getElementById("playerFields");
+    const playersListEl = document.getElementById("playersList");
+    const newGameBtn = document.getElementById("newGameBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const turnValueEl = document.getElementById("turnValue");
+    const currentPlayerValueEl = document.getElementById("currentPlayerValue");
+    const orbValueEl = document.getElementById("orbValue");
+    const activePlayersValueEl = document.getElementById("activePlayersValue");
+    const statusBarEl = document.getElementById("statusBar");
+    const canvas = document.getElementById("gameCanvas");
+
+    const engine = new ChainReactionEngine(8, 6);
+    const renderer = new Renderer(canvas, engine);
+
+    function renderPlayerFields() {
+      const count = Number(playerCountEl.value);
+      playerFieldsEl.innerHTML = "";
+
+      for (let i = 0; i < count; i++) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "field";
+        wrapper.innerHTML = `
+          <label>Player ${i + 1}</label>
+          <div style="display:grid;grid-template-columns:1fr 96px;gap:10px;">
+            <input id="playerName_${i}" value="Player ${i + 1}" maxlength="18" />
+            <input id="playerColor_${i}" type="color" value="${DEFAULT_COLORS[i]}" style="padding:8px;min-height:46px;" />
+          </div>
+        `;
+        playerFieldsEl.appendChild(wrapper);
+      }
+    }
+
+    function readPlayersFromForm() {
+      const count = Number(playerCountEl.value);
+      const players = [];
+
+      for (let i = 0; i < count; i++) {
+        const name = document.getElementById(`playerName_${i}`).value.trim() || `Player ${i + 1}`;
+        const color = document.getElementById(`playerColor_${i}`).value || DEFAULT_COLORS[i];
+        players.push({ name, color });
+      }
+
+      return players;
+    }
+
+    function updatePlayersList() {
+      playersListEl.innerHTML = "";
+
+      for (const player of engine.players) {
+        const chip = document.createElement("div");
+        chip.className = "player-chip";
+        chip.style.borderColor = player.active ? player.color + "66" : "rgba(255,255,255,0.08)";
+        chip.style.opacity = player.active ? "1" : "0.45";
+        chip.innerHTML = `
+          <div class="player-left">
+            <span class="swatch" style="color:${player.color};background:${player.color};"></span>
+            <div class="player-meta">
+              <div class="player-name">${escapeHtml(player.name)}</div>
+              <div class="player-stats">${engine.orbsByPlayer(player.id)} orbs · ${engine.ownedCells(player.id)} cells</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:${player.active ? 'var(--ok)' : 'var(--danger)'};font-weight:700;">
+            ${player.active ? 'ACTIVE' : 'OUT'}
+          </div>
+        `;
+        playersListEl.appendChild(chip);
+      }
+    }
+
+    function updateHud() {
+      const current = engine.getCurrentPlayer();
+      turnValueEl.textContent = engine.turn;
+      currentPlayerValueEl.textContent = current ? current.name : "-";
+      currentPlayerValueEl.style.color = current ? current.color : "var(--text)";
+      orbValueEl.textContent = engine.totalOrbs();
+      activePlayersValueEl.textContent = engine.activePlayersCount();
+
+      if (engine.winner !== null) {
+        const winner = engine.players[engine.winner];
+        statusBarEl.innerHTML = `<span class="winner">${escapeHtml(winner.name)} ชนะแล้ว</span> — กดเริ่มเกมใหม่เพื่อเล่นต่อ`;
+      } else if (current) {
+        statusBarEl.innerHTML = `ตาเดินของ <strong style="color:${current.color};margin-left:6px;">${escapeHtml(current.name)}</strong>`;
+      } else {
+        statusBarEl.textContent = "พร้อมเริ่มเกม";
+      }
+
+      updatePlayersList();
+    }
+
+    function updateHoverStatus(hit) {
+      if (!hit || engine.winner !== null) {
+        updateHud();
+        return;
+      }
+
+      const cell = engine.grid[hit.row][hit.col];
+      const current = engine.getCurrentPlayer();
+      if (!current) {
+        updateHud();
+        return;
+      }
+
+      if (!engine.canPlay(hit.row, hit.col)) {
+        statusBarEl.textContent = "ลงช่องนี้ไม่ได้ ต้องเป็นช่องว่างหรือช่องของตัวเอง";
+        return;
+      }
+
+      const willExplode = engine.willExplodeOnNext(hit.row, hit.col);
+      const remaining = Math.max(0, cell.cap - (cell.count + 1));
+
+      if (willExplode) {
+        statusBarEl.innerHTML = `วางที่ <strong>แถว ${hit.row + 1} คอลัมน์ ${hit.col + 1}</strong> แล้วจะแตกทันที → กระจาย ${engine.neighbors(hit.row, hit.col).length} ทิศ`;
+      } else {
+        statusBarEl.innerHTML = `ช่อง <strong>${hit.row + 1}, ${hit.col + 1}</strong> ตอนนี้ ${cell.count}/${cell.cap} — วางแล้วจะเหลืออีก <strong>${remaining}</strong> ก่อนระเบิด`;
+      }
+    }
+
+    function startNewGame() {
+      engine.setPlayers(readPlayersFromForm());
+      renderer.setHoverCell(null);
+      renderer.draw();
+      updateHud();
+    }
+
+    function resetBoard() {
+      engine.resetBoard();
+      renderer.setHoverCell(null);
+      renderer.draw();
+      updateHud();
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    playerCountEl.addEventListener("change", () => {
+      renderPlayerFields();
+      startNewGame();
+    });
+
+    newGameBtn.addEventListener("click", startNewGame);
+    resetBtn.addEventListener("click", resetBoard);
+
+    canvas.addEventListener("mousemove", (event) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const hit = renderer.hitTest(x, y);
+      renderer.setHoverCell(hit);
+      updateHoverStatus(hit);
+    });
+
+    canvas.addEventListener("mouseleave", () => {
+      renderer.setHoverCell(null);
+      updateHud();
+    });
+
+    canvas.addEventListener("click", (event) => {
+      if (engine.winner !== null) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const hit = renderer.hitTest(x, y);
+      if (!hit) return;
+
+      const result = engine.play(hit.row, hit.col);
+
+      if (!result.ok) {
+        statusBarEl.textContent = "ลงช่องนี้ไม่ได้ ต้องเป็นช่องว่างหรือช่องของตัวเอง";
+        return;
+      }
+
+      renderer.queueEvents(result.events);
+      updateHud();
+
+      if (renderer.hoverCell) {
+        updateHoverStatus(renderer.hoverCell);
+      }
+    });
+
+    renderPlayerFields();
+    startNewGame();
+  </script>
+</body>
+</html>
